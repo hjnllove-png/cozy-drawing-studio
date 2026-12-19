@@ -38,11 +38,20 @@
       color: var(--text);
       border: none;
       border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 13px;
+      padding: 7px 9px;
+      font-size: 12px;
       cursor: pointer;
     }
     button.active { background: var(--accent); color: #1e1e20; font-weight: 700; }
+
+    .color-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      padding: 0;
+      box-shadow: 0 0 0 1px #555;
+    }
 
     .canvas-wrap {
       flex: 1;
@@ -92,38 +101,37 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 2px;
+      padding-bottom: 3px;
+      scrollbar-width: none;
     }
-    .brushes button { white-space: nowrap; }
+    .brushes::-webkit-scrollbar { display: none; }
+    .brushes button { white-space: nowrap; padding: 7px 11px; }
+
     .controls {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
       font-size: 12px;
     }
-    .controls label { display: flex; align-items: center; gap: 5px; }
-    input[type="range"] { width: 88px; accent-color: var(--accent); }
-    .swatches { display: flex; gap: 5px; align-items: center; }
-    .swatch {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 2px solid #555; cursor: pointer; padding: 0;
-    }
+    .controls label { display: flex; align-items: center; gap: 5px; flex: 1; }
+    input[type="range"] { flex: 1; max-width: 130px; accent-color: var(--accent); }
 
+    /* 공통 오버레이 패널 */
     .panel {
       display: none;
       position: fixed;
       top: 52px;
       right: 10px;
-      width: 255px;
-      max-height: 65vh;
+      width: 280px;
+      max-height: 70vh;
       overflow-y: auto;
-      background: rgba(43, 43, 47, 0.97);
+      background: rgba(43, 43, 47, 0.98);
       border: 1px solid #4a4a52;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
       z-index: 100;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
     }
     .panel.open { display: block; }
     .row {
@@ -132,6 +140,47 @@
       align-items: center;
       margin-bottom: 8px;
       font-size: 12px;
+    }
+    .section-title {
+      font-size: 11px;
+      color: #b4b4bc;
+      margin: 10px 0 6px;
+      font-weight: 600;
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      padding: 0;
+    }
+    .hex-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .hex-row input[type="text"] {
+      flex: 1;
+      background: #1e1e20;
+      color: #fff;
+      border: 1px solid #555;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .hex-row input[type="color"] {
+      width: 38px;
+      height: 30px;
+      border: none;
+      background: none;
+      padding: 0;
     }
     .filter-presets {
       display: flex;
@@ -156,16 +205,17 @@
     .layer-name { flex: 1; cursor: pointer; }
     .toast {
       position: fixed;
-      bottom: 110px;
+      bottom: 115px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0,0,0,0.85);
+      background: rgba(0,0,0,0.88);
       color: #fff;
       padding: 9px 14px;
       border-radius: 10px;
       font-size: 12px;
       z-index: 200;
       display: none;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -177,6 +227,8 @@
       <button id="clearBtn">비우기</button>
     </div>
     <div class="group">
+      <button id="eyedropperBtn" title="스포이드">스포이드</button>
+      <button id="colorToggle" class="color-btn" style="background:#6b3a1e" title="색상 팔레트"></button>
       <button id="layerToggle">레이어</button>
       <button id="filterToggle">필터</button>
       <button id="saveBtn">저장</button>
@@ -190,6 +242,31 @@
     </div>
   </div>
 
+  <!-- 컬러 팔레트 패널 -->
+  <div class="panel" id="colorPanel">
+    <div class="row">
+      <strong>컬러 팔레트</strong>
+      <button id="closeColorBtn">닫기</button>
+    </div>
+    <div class="hex-row">
+      <input type="color" id="colorPicker" value="#6b3a1e" />
+      <input type="text" id="hexInput" value="#6B3A1E" maxlength="7" />
+    </div>
+
+    <div class="section-title">최근 사용 색상</div>
+    <div class="palette-grid" id="recentColors"></div>
+
+    <div class="section-title">기본 &amp; 원색</div>
+    <div class="palette-grid" id="basicColors"></div>
+
+    <div class="section-title">따뜻한 파스텔</div>
+    <div class="palette-grid" id="pastelColors"></div>
+
+    <div class="section-title">코지 &amp; 자연 톤</div>
+    <div class="palette-grid" id="cozyColors"></div>
+  </div>
+
+  <!-- 레이어 패널 -->
   <div class="panel" id="layerPanel">
     <div class="row">
       <strong>레이어</strong>
@@ -198,6 +275,7 @@
     <div id="layerList"></div>
   </div>
 
+  <!-- 필터 패널 -->
   <div class="panel" id="filterPanel">
     <div class="filter-presets">
       <button data-preset="none">원본</button>
@@ -220,25 +298,23 @@
   <div class="bottombar">
     <div class="brushes" id="brushBar">
       <button data-brush="pen" class="active">기본 펜</button>
+      <button data-brush="pencil">연필</button>
+      <button data-brush="charcoal">목탄</button>
+      <button data-brush="fountain">만년필</button>
+      <button data-brush="marker">형광펜</button>
+      <button data-brush="airbrush">에어브러시</button>
+      <button data-brush="calligraphy">붓펜</button>
       <button data-brush="cocoa">코코아</button>
       <button data-brush="soboro">소보로</button>
       <button data-brush="choux">슈크림</button>
       <button data-brush="castella">카스텔라</button>
       <button data-brush="crepe">크레페</button>
+      <button data-brush="sparkle">반짝이</button>
       <button data-brush="eraser">지우개</button>
     </div>
     <div class="controls">
-      <div class="swatches">
-        <input type="color" id="colorPicker" value="#6b3a1e" />
-        <button class="swatch" data-color="#6b3a1e" style="background:#6b3a1e"></button>
-        <button class="swatch" data-color="#c97b36" style="background:#c97b36"></button>
-        <button class="swatch" data-color="#e5989b" style="background:#e5989b"></button>
-        <button class="swatch" data-color="#5c9ead" style="background:#5c9ead"></button>
-        <button class="swatch" data-color="#e9c46a" style="background:#e9c46a"></button>
-        <button class="swatch" data-color="#4a7c59" style="background:#4a7c59"></button>
-      </div>
-      <label>크기 <input type="range" id="sizeRange" min="2" max="60" value="18" /></label>
-      <label>불투명도 <input type="range" id="opacityRange" min="0.1" max="1" step="0.05" value="0.9" /></label>
+      <label>크기 <span id="sizeVal">14</span> <input type="range" id="sizeRange" min="1" max="80" value="14" /></label>
+      <label>불투명도 <span id="opVal">90%</span> <input type="range" id="opacityRange" min="0.05" max="1" step="0.05" value="0.9" /></label>
     </div>
   </div>
 
@@ -253,20 +329,85 @@
 
     let currentBrush = 'pen';
     let color = '#6b3a1e';
-    let brushSize = 18;
+    let brushSize = 14;
     let opacity = 0.9;
     let drawing = false;
+    let eyedropperMode = false;
     let lastPt = null;
+    let lastTime = 0;
 
-    let layers = [];
-    let activeLayerId = null;
-    let layerSeq = 1;
+    let recentList = ['#6b3a1e', '#111827', '#e5989b', '#5c9ead', '#e9c46a', '#4a7c59'];
+
+    const PALETTES = {
+      basicColors: [
+        '#000000','#374151','#6b7280','#9ca3af','#d1d5db','#ffffff',
+        '#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'
+      ],
+      pastelColors: [
+        '#fecaca','#fed7aa','#fef08a','#bbf7d0','#bfdbfe','#ddd6fe',
+        '#fbcfe8','#f5d0fe','#ffd6a5','#fdffb6','#caffbf','#a0c4ff'
+      ],
+      cozyColors: [
+        '#4a2511','#6b3a1e','#9c5a2c','#c97b36','#e2a76f','#f3d5b5',
+        '#2f4858','#33658a','#5c9ead','#7f9c96','#84a98c','#e5989b'
+      ]
+    };
 
     function showToast(msg) {
       toast.textContent = msg;
       toast.style.display = 'block';
-      setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      setTimeout(() => { toast.style.display = 'none'; }, 2200);
     }
+
+    function setColor(newHex, addToRecent = true) {
+      if (!/^#[0-9a-fA-F]{6}$/.test(newHex)) return;
+      color = newHex.toLowerCase();
+      document.getElementById('colorPicker').value = color;
+      document.getElementById('hexInput').value = color.toUpperCase();
+      document.getElementById('colorToggle').style.background = color;
+      if (addToRecent) {
+        recentList = [color, ...recentList.filter(c => c !== color)].slice(0, 12);
+        renderRecentColors();
+      }
+    }
+
+    function renderPalette(containerId, colors) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      colors.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'swatch';
+        b.style.background = c;
+        b.title = c;
+        b.onclick = () => {
+          setColor(c, true);
+          eyedropperMode = false;
+          document.getElementById('eyedropperBtn').classList.remove('active');
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderRecentColors() {
+      renderPalette('recentColors', recentList);
+    }
+
+    renderRecentColors();
+    renderPalette('basicColors', PALETTES.basicColors);
+    renderPalette('pastelColors', PALETTES.pastelColors);
+    renderPalette('cozyColors', PALETTES.cozyColors);
+
+    document.getElementById('colorPicker').addEventListener('input', e => setColor(e.target.value, true));
+    document.getElementById('hexInput').addEventListener('change', e => {
+      let v = e.target.value.trim();
+      if (!v.startsWith('#')) v = '#' + v;
+      setColor(v, true);
+    });
+
+    // 레이어 상태 관리
+    let layers = [];
+    let activeLayerId = null;
+    let layerSeq = 1;
 
     function createLayer(name) {
       const c = document.createElement('canvas');
@@ -410,13 +551,29 @@
       const n = parseInt(hex.replace('#', ''), 16);
       return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
     }
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
     function getPos(e) {
       const rect = stage.getBoundingClientRect();
       const t = e.touches ? e.touches[0] : e;
       return { x: t.clientX - rect.left, y: t.clientY - rect.top };
     }
 
-    function stamp(ctx, x, y) {
+    function pickColorAt(x, y) {
+      const tmp = document.createElement('canvas');
+      tmp.width = stage.clientWidth;
+      tmp.height = stage.clientHeight;
+      const tctx = tmp.getContext('2d');
+      tctx.fillStyle = '#fdf8ee';
+      tctx.fillRect(0, 0, tmp.width, tmp.height);
+      layers.forEach(l => { if (l.visible) tctx.drawImage(l.canvas, 0, 0); });
+      const d = tctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
+      setColor(rgbToHex(d[0], d[1], d[2]), true);
+      showToast(`색상 추출: ${rgbToHex(d[0], d[1], d[2]).toUpperCase()}`);
+    }
+
+    function stamp(ctx, x, y, dynamicSize = brushSize) {
       const { r, g, b } = hexToRgb(color);
       ctx.save();
       if (currentBrush === 'eraser') {
@@ -428,12 +585,56 @@
         ctx.restore();
         return;
       }
+
       ctx.globalCompositeOperation = 'source-over';
-      if (currentBrush === 'pen') {
+
+      if (currentBrush === 'pen' || currentBrush === 'fountain') {
         ctx.fillStyle = `rgba(${r},${g},${b},${opacity})`;
         ctx.beginPath();
-        ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+        ctx.arc(x, y, dynamicSize / 2, 0, Math.PI * 2);
         ctx.fill();
+      } else if (currentBrush === 'pencil') {
+        const count = Math.floor(brushSize * 1.6);
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = Math.random() * (brushSize * 0.42);
+          ctx.fillStyle = `rgba(${r},${g},${b},${opacity * (0.12 + Math.random() * 0.35)})`;
+          ctx.fillRect(x + Math.cos(ang) * rad, y + Math.sin(ang) * rad, 1.3, 1.3);
+        }
+      } else if (currentBrush === 'charcoal') {
+        const count = Math.floor(brushSize * 2.1);
+        for (let i = 0; i < count; i++) {
+          const ox = (Math.random() - 0.5) * brushSize;
+          const oy = (Math.random() - 0.5) * brushSize;
+          if (Math.hypot(ox, oy) > brushSize * 0.55) continue;
+          ctx.fillStyle = `rgba(${r},${g},${b},${opacity * (0.18 + Math.random() * 0.5)})`;
+          ctx.fillRect(x + ox, y + oy, Math.random() * 2.8 + 0.7, Math.random() * 2.8 + 0.7);
+        }
+      } else if (currentBrush === 'marker') {
+        ctx.fillStyle = `rgba(${r},${g},${b},${opacity * 0.16})`;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-Math.PI / 6);
+        ctx.fillRect(-brushSize * 0.25, -brushSize * 0.7, brushSize * 0.5, brushSize * 1.4);
+        ctx.restore();
+      } else if (currentBrush === 'airbrush') {
+        const grad = ctx.createRadialGradient(x, y, 0, x, y, brushSize * 0.9);
+        grad.addColorStop(0, `rgba(${r},${g},${b},${opacity * 0.12})`);
+        grad.addColorStop(0.5, `rgba(${r},${g},${b},${opacity * 0.05})`);
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, brushSize * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (currentBrush === 'calligraphy') {
+        ctx.fillStyle = `rgba(${r},${g},${b},${opacity})`;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-Math.PI / 5);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, dynamicSize * 0.65, dynamicSize * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (currentBrush === 'cocoa') {
         const count = Math.floor(brushSize * 1.4);
         for (let i = 0; i < count; i++) {
@@ -480,32 +681,72 @@
           ctx.ellipse(x + ox, y + oy, (Math.random() * 6 + 2) / 2, (Math.random() * 4 + 2) / 2, Math.random(), 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (currentBrush === 'sparkle') {
+        if (Math.random() < 0.45) {
+          const ox = (Math.random() - 0.5) * brushSize * 1.8;
+          const oy = (Math.random() - 0.5) * brushSize * 1.8;
+          const sr = Math.random() * (brushSize * 0.25) + 2;
+          ctx.fillStyle = `rgba(${r},${g},${b},${opacity * (0.5 + Math.random() * 0.5)})`;
+          ctx.beginPath();
+          ctx.moveTo(x + ox, y + oy - sr);
+          ctx.lineTo(x + ox + sr * 0.28, y + oy - sr * 0.28);
+          ctx.lineTo(x + ox + sr, y + oy);
+          ctx.lineTo(x + ox + sr * 0.28, y + oy + sr * 0.28);
+          ctx.lineTo(x + ox, y + oy + sr);
+          ctx.lineTo(x + ox - sr * 0.28, y + oy + sr * 0.28);
+          ctx.lineTo(x + ox - sr, y + oy);
+          ctx.lineTo(x + ox - sr * 0.28, y + oy - sr * 0.28);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
+
       ctx.restore();
     }
 
     function startDraw(e) {
+      e.preventDefault();
+      const pt = getPos(e);
+      if (eyedropperMode) {
+        pickColorAt(pt.x, pt.y);
+        eyedropperMode = false;
+        document.getElementById('eyedropperBtn').classList.remove('active');
+        return;
+      }
       const layer = getActiveLayer();
       if (!layer || !layer.visible) return;
-      e.preventDefault();
       drawing = true;
-      lastPt = getPos(e);
-      stamp(layer.ctx, lastPt.x, lastPt.y);
+      lastPt = pt;
+      lastTime = performance.now();
+      stamp(layer.ctx, pt.x, pt.y, brushSize);
     }
+
     function moveDraw(e) {
       if (!drawing) return;
       const layer = getActiveLayer();
       if (!layer) return;
       e.preventDefault();
       const pt = getPos(e);
+      const now = performance.now();
       const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
-      const step = Math.max(1, brushSize * (currentBrush === 'choux' ? 0.12 : 0.18));
+      const dt = Math.max(1, now - lastTime);
+      const speed = dist / dt;
+
+      let dynamicSize = brushSize;
+      if (currentBrush === 'fountain' || currentBrush === 'calligraphy') {
+        const factor = Math.max(0.45, Math.min(1.2, 1.15 - speed * 0.45));
+        dynamicSize = brushSize * factor;
+      }
+
+      const step = Math.max(1, brushSize * (currentBrush === 'choux' || currentBrush === 'airbrush' ? 0.12 : 0.16));
       for (let d = 0; d <= dist; d += step) {
         const t = dist === 0 ? 0 : d / dist;
-        stamp(layer.ctx, lastPt.x + (pt.x - lastPt.x) * t, lastPt.y + (pt.y - lastPt.y) * t);
+        stamp(layer.ctx, lastPt.x + (pt.x - lastPt.x) * t, lastPt.y + (pt.y - lastPt.y) * t, dynamicSize);
       }
       lastPt = pt;
+      lastTime = now;
     }
+
     function endDraw() {
       if (!drawing) return;
       drawing = false;
@@ -524,15 +765,25 @@
         document.querySelectorAll('#brushBar button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentBrush = btn.dataset.brush;
+        eyedropperMode = false;
+        document.getElementById('eyedropperBtn').classList.remove('active');
       });
     });
-    const colorPicker = document.getElementById('colorPicker');
-    colorPicker.addEventListener('input', e => color = e.target.value);
-    document.querySelectorAll('.swatch').forEach(s => {
-      s.addEventListener('click', () => { color = s.dataset.color; colorPicker.value = color; });
+
+    document.getElementById('eyedropperBtn').addEventListener('click', e => {
+      eyedropperMode = !eyedropperMode;
+      e.target.classList.toggle('active', eyedropperMode);
+      if (eyedropperMode) showToast('캔버스에서 추출할 색을 터치하세요.');
     });
-    document.getElementById('sizeRange').addEventListener('input', e => brushSize = Number(e.target.value));
-    document.getElementById('opacityRange').addEventListener('input', e => opacity = Number(e.target.value));
+
+    document.getElementById('sizeRange').addEventListener('input', e => {
+      brushSize = Number(e.target.value);
+      document.getElementById('sizeVal').textContent = brushSize;
+    });
+    document.getElementById('opacityRange').addEventListener('input', e => {
+      opacity = Number(e.target.value);
+      document.getElementById('opVal').textContent = Math.round(opacity * 100) + '%';
+    });
 
     document.getElementById('undoBtn').addEventListener('click', () => {
       const l = getActiveLayer();
@@ -547,18 +798,31 @@
       if (l) { l.ctx.clearRect(0, 0, l.canvas.width, l.canvas.height); saveLayerState(l); }
     });
 
+    // 패널 토글
+    const colorPanel = document.getElementById('colorPanel');
     const layerPanel = document.getElementById('layerPanel');
     const filterPanel = document.getElementById('filterPanel');
+    function closeAllPanels(except) {
+      [colorPanel, layerPanel, filterPanel].forEach(p => {
+        if (p !== except) p.classList.remove('open');
+      });
+    }
+    document.getElementById('colorToggle').addEventListener('click', () => {
+      closeAllPanels(colorPanel);
+      colorPanel.classList.toggle('open');
+    });
+    document.getElementById('closeColorBtn').addEventListener('click', () => colorPanel.classList.remove('open'));
     document.getElementById('layerToggle').addEventListener('click', () => {
-      filterPanel.classList.remove('open');
+      closeAllPanels(layerPanel);
       layerPanel.classList.toggle('open');
     });
     document.getElementById('filterToggle').addEventListener('click', () => {
-      layerPanel.classList.remove('open');
+      closeAllPanels(filterPanel);
       filterPanel.classList.toggle('open');
     });
     document.getElementById('addLayerBtn').addEventListener('click', () => createLayer());
 
+    // 필터
     const fBright = document.getElementById('fBright');
     const fContrast = document.getElementById('fContrast');
     const fSaturate = document.getElementById('fSaturate');
@@ -589,6 +853,7 @@
       });
     });
 
+    // 저장
     document.getElementById('saveBtn').addEventListener('click', async () => {
       const out = document.createElement('canvas');
       out.width = stage.clientWidth;
